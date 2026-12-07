@@ -12,23 +12,27 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Validate Prometheus config
+      - name: Validate Prometheus config (promtool)
         run: |
+          set -euo pipefail
           cd monitoring
           docker run --rm \
+            --entrypoint promtool \
             -v "$PWD/prometheus/prometheus.yml":/etc/prometheus/prometheus.yml:ro \
             -v "$PWD/prometheus/alerts":/etc/prometheus/alerts:ro \
             prom/prometheus:v2.53.0 \
-            promtool check config /etc/prometheus/prometheus.yml
+            check config /etc/prometheus/prometheus.yml
 
-      - name: Validate alert rules
+      - name: Validate Prometheus alert rules (promtool)
         run: |
+          set -euo pipefail
           cd monitoring
           for f in prometheus/alerts/*.yml; do
             docker run --rm \
+              --entrypoint promtool \
               -v "$PWD/prometheus/alerts":/rules:ro \
               prom/prometheus:v2.53.0 \
-              promtool check rules /rules/$(basename "$f")
+              check rules /rules/$(basename "$f")
           done
 
       - name: Deploy monitoring stack
