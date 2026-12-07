@@ -1,0 +1,9 @@
+groups:
+  - name: container-alerts
+    rules:
+      - alert: PostgresDown
+        expr: pg_up == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "БД приложения упала"

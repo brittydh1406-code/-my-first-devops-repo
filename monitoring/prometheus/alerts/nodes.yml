@@ -1,0 +1,10 @@
+groups:
+  - name: node-alerts
+    rules:
+      - alert: HostDown
+        expr: up{job="node"} == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "Хост недоступен"
+          description: "node_exporter не отвечает уже 1 минуту"
